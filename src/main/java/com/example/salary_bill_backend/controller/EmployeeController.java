@@ -5,41 +5,61 @@ import com.example.salary_bill_backend.repository.EmployeeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
-import java.util.HashMap;
-import java.util.Map;
 
 @RestController
-@RequestMapping("/api")
-@CrossOrigin(origins = "*") // allow all frontend origins
+@RequestMapping("/api/employees")
+@CrossOrigin(origins = "http://localhost:3000")
 public class EmployeeController {
 
     @Autowired
     private EmployeeRepository employeeRepository;
 
-    // 1️⃣ Fetch all employees
-    @GetMapping("/employees")
+    @GetMapping
     public List<Employee> getAllEmployees() {
         return employeeRepository.findAll();
     }
 
-    // 2️⃣ Create a new employee
-    @PostMapping("/employees")
+    // ✅ Save BILL details to database
+    @PostMapping("/saveBill")
     @Transactional
-    public Employee createEmployee(@RequestBody Employee employee) {
-        return employeeRepository.save(employee);
+    public String saveBill(@RequestBody BillRequest billRequest) {
+        String billNo = billRequest.getBillNo();
+        String billDate = billRequest.getBillDate();
+        List<Integer> employeeIds = billRequest.getEmployeeIds();
+
+        for (Integer id : employeeIds) {
+            Employee emp = employeeRepository.findById(id).orElse(null);
+            if (emp != null) {
+                emp.setBillNo(billNo);
+                emp.setBillDate(billDate);
+                emp.setStatus("BILL GENERATED");
+                employeeRepository.save(emp); // ✅ this actually commits the change
+            }
+        }
+
+        return "✅ Bill details saved successfully!";
     }
 
-    // 3️⃣ Simulated endpoint for bills (no DB table needed)
-    @GetMapping("/bills")
-    public Map<String, Object> getAllBills() {
-        List<Employee> employees = employeeRepository.findAll();
-        Map<String, Object> response = new HashMap<>();
+    // ✅ Save DV details to database
+    @PostMapping("/saveDv")
+    @Transactional
+    public String saveDv(@RequestBody DvRequest dvRequest) {
+        String dvNo = dvRequest.getDvNo();
+        String dvDate = dvRequest.getDvDate();
+        List<Integer> employeeIds = dvRequest.getEmployeeIds();
 
-        response.put("status", "success");
-        response.put("message", "Bills fetched successfully");
-        response.put("bills", employees); // using employee data as bill data
+        for (Integer id : employeeIds) {
+            Employee emp = employeeRepository.findById(id).orElse(null);
+            if (emp != null) {
+                emp.setDvNo(dvNo);
+                emp.setDvDate(dvDate);
+                emp.setStatus("DV GENERATED");
+                employeeRepository.save(emp); // ✅ persist change
+            }
+        }
 
-        return response;
+        return "✅ DV details saved successfully!";
     }
 }
