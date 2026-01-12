@@ -1,3 +1,4 @@
+
 package com.example.salary_bill_backend;
 
 import org.springframework.boot.SpringApplication;
@@ -11,4 +12,3 @@ public class SalaryBillBackendApplication {
 				}
 
 				}
-				
