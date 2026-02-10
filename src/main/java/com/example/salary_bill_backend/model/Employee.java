@@ -25,6 +25,14 @@ public class Employee {
     @Column(name = "INSURANCE")
     private double insurance;
 
+    // --- NEW COLUMNS FOR ITAX ---
+    @Column(name = "ITAX_PERCENT")
+    private double itaxPercent;
+
+    @Column(name = "NET_AMOUNT")
+    private double netAmount;
+    // ----------------------------
+
     @Column(name = "BILL_NO")
     private String billNo;
 
@@ -38,7 +46,7 @@ public class Employee {
     private String dvDate;
 
     @Column(name = "STATUS")
-    private String status; // ✅ Added status field for tracking
+    private String status; 
 
     // Default Constructor
     public Employee() {}
@@ -83,6 +91,24 @@ public class Employee {
     public void setInsurance(double insurance) {
         this.insurance = insurance;
     }
+
+    // --- GETTERS & SETTERS FOR NEW FIELDS ---
+    public double getItaxPercent() {
+        return itaxPercent;
+    }
+
+    public void setItaxPercent(double itaxPercent) {
+        this.itaxPercent = itaxPercent;
+    }
+
+    public double getNetAmount() {
+        return netAmount;
+    }
+
+    public void setNetAmount(double netAmount) {
+        this.netAmount = netAmount;
+    }
+    // ---------------------------------------
 
     public String getBillNo() {
         return billNo;

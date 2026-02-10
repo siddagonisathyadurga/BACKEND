@@ -7,10 +7,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/employees")
-@CrossOrigin(origins = "http://localhost:3000")
+@CrossOrigin(origins = "*") // Allows React to connect
 public class EmployeeController {
 
     @Autowired
@@ -21,45 +22,73 @@ public class EmployeeController {
         return employeeRepository.findAll();
     }
 
-    // ✅ Save BILL details to database
-    @PostMapping("/saveBill")
+    @PostMapping("/updateTax")
     @Transactional
-    public String saveBill(@RequestBody BillRequest billRequest) {
-        String billNo = billRequest.getBillNo();
-        String billDate = billRequest.getBillDate();
-        List<Integer> employeeIds = billRequest.getEmployeeIds();
+    public String updateTax(@RequestBody Map<String, Object> payload) {
+        try {
+            // Safe conversion for JavaScript numbers
+            int personNo = ((Number) payload.get("personNo")).intValue();
+            double itaxPercent = ((Number) payload.get("itaxPercent")).doubleValue();
+            double netAmount = ((Number) payload.get("netAmount")).doubleValue();
 
-        for (Integer id : employeeIds) {
-            Employee emp = employeeRepository.findById(id).orElse(null);
+            Employee emp = employeeRepository.findById(personNo).orElse(null);
             if (emp != null) {
-                emp.setBillNo(billNo);
-                emp.setBillDate(billDate);
-                emp.setStatus("BILL GENERATED");
-                employeeRepository.save(emp); // ✅ this actually commits the change
+                emp.setItaxPercent(itaxPercent);
+                emp.setNetAmount(netAmount);
+                emp.setStatus("ITAX CALCULATED");
+                employeeRepository.save(emp);
+                return "✅ Tax details updated successfully for " + emp.getName();
             }
+            return "❌ Employee not found!";
+        } catch (Exception e) {
+            e.printStackTrace();
+            return "❌ Error updating tax: " + e.getMessage();
         }
-
-        return "✅ Bill details saved successfully!";
     }
 
-    // ✅ Save DV details to database
+    @PostMapping("/saveBill")
+    @Transactional
+    public String saveBill(@RequestBody Map<String, Object> payload) {
+        try {
+            String billNo = (String) payload.get("billNo");
+            String billDate = (String) payload.get("billDate");
+            List<Integer> employeeIds = (List<Integer>) payload.get("employeeIds");
+
+            for (Integer id : employeeIds) {
+                Employee emp = employeeRepository.findById(id).orElse(null);
+                if (emp != null) {
+                    emp.setBillNo(billNo);
+                    emp.setBillDate(billDate);
+                    emp.setStatus("BILL GENERATED");
+                    employeeRepository.save(emp);
+                }
+            }
+            return "✅ Bill details saved successfully!";
+        } catch (Exception e) {
+            return "❌ Error saving bill: " + e.getMessage();
+        }
+    }
+
     @PostMapping("/saveDv")
     @Transactional
-    public String saveDv(@RequestBody DvRequest dvRequest) {
-        String dvNo = dvRequest.getDvNo();
-        String dvDate = dvRequest.getDvDate();
-        List<Integer> employeeIds = dvRequest.getEmployeeIds();
+    public String saveDv(@RequestBody Map<String, Object> payload) {
+        try {
+            String dvNo = (String) payload.get("dvNo");
+            String dvDate = (String) payload.get("dvDate");
+            List<Integer> employeeIds = (List<Integer>) payload.get("employeeIds");
 
-        for (Integer id : employeeIds) {
-            Employee emp = employeeRepository.findById(id).orElse(null);
-            if (emp != null) {
-                emp.setDvNo(dvNo);
-                emp.setDvDate(dvDate);
-                emp.setStatus("DV GENERATED");
-                employeeRepository.save(emp); // ✅ persist change
+            for (Integer id : employeeIds) {
+                Employee emp = employeeRepository.findById(id).orElse(null);
+                if (emp != null) {
+                    emp.setDvNo(dvNo);
+                    emp.setDvDate(dvDate);
+                    emp.setStatus("DV GENERATED");
+                    employeeRepository.save(emp);
+                }
             }
+            return "✅ DV details saved successfully!";
+        } catch (Exception e) {
+            return "❌ Error saving DV: " + e.getMessage();
         }
-
-        return "✅ DV details saved successfully!";
     }
 }
